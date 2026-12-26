@@ -1,0 +1,11 @@
+@{
+ ViewData["Title"] = "Access denied";
+}
+<section class="account-page">
+ <h1 class="account-title">Access denied</h1>
+ <p class="account-description">
+ You are signed in as <strong>@User.Identity?.Name</strong>,
+ but this page is for the theater manager (Admin) only.
+ </p>
+ <a class="account-button account-link" asp-controller="Home" asp-action="Index">Back to Movies</a>
+</section>

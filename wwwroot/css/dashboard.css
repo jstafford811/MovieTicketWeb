@@ -1,0 +1,67 @@
+/* Week 16: Sales Dashboard (Views/MovieDb/SalesDashboard.cshtml) */
+
+.dash-kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.dash-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 16px;
+    background: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+}
+
+.dash-kpi-label {
+    font-size: 0.85rem;
+    color: #6c757d;
+}
+
+.dash-kpi-value {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #212529;
+}
+
+.dash-kpi-note {
+    font-size: 0.75rem;
+    color: #6c757d;
+}
+
+.dash-highlight {
+    margin: 0 0 16px;
+}
+
+.dash-bar-row {
+    margin-bottom: 12px;
+}
+
+.dash-bar-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+}
+
+.dash-bar-track {
+    height: 12px;
+    background: #e9ecef;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.dash-bar {
+    height: 100%;
+    background: #0d6efd;
+    border-radius: 6px;
+}
+
+.dash-bar-alt {
+    background: #198754;
+}

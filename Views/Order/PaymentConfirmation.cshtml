@@ -1,0 +1,75 @@
+@model OrderDb
+@{
+    ViewData["Title"] = "Payment Confirmation";
+    // HW5: everything on this page comes from the saved row (Model), not from the form.
+}
+
+<section class="payment-page">
+    <h1 class="payment-title">Payment Confirmation</h1>
+    <p class="payment-description">
+        Thank you, <strong>@Model.FullName</strong>! Your payment was accepted.
+        Receipt <strong>#@Model.OrderId</strong> · Card ending in <strong>@Model.CardLastFour</strong>
+        · Sent to <strong>@Model.Email</strong>
+    </p>
+    <p class="payment-paid-on">Paid on @Model.OrderDate.ToString("MMMM d, yyyy h:mm tt")</p>
+
+    <div class="payment-receipt">
+        <div class="payment-table-wrap">
+            <table class="payment-table">
+                <thead>
+                    <tr>
+                        <th>Movie</th>
+                        <th>Showtime</th>
+                        <th>Format</th>
+                        <th>Unit Price</th>
+                        <th>Tickets</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @* One row per saved ticket line (table OrderDbItems) *@
+                    @foreach (OrderDbItem item in Model.Items)
+                    {
+                        <tr>
+                            <td class="payment-table-movie">@item.MovieTitle</td>
+                            <td>@item.Showtime</td>
+                            <td><span class="payment-format">@item.Format</span></td>
+                            <td>$@item.UnitPrice.ToString("F2")</td>
+                            <td>@item.Quantity</td>
+                            <td class="payment-table-price">$@item.Subtotal.ToString("F2")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="payment-receipt-totals">
+            <div class="payment-order-row">
+                <span>Total tickets</span>
+                <strong>@Model.TotalTickets</strong>
+            </div>
+            <div class="payment-order-row">
+                <span>Subtotal</span>
+                <span>$@Model.Subtotal.ToString("F2")</span>
+            </div>
+            <div class="payment-order-row">
+                <span>Service fee (5%)</span>
+                <span>$@Model.ServiceFee.ToString("F2")</span>
+            </div>
+            <div class="payment-order-row">
+                <span>Kansas tax (6.5%)</span>
+                <span>$@Model.KansasTax.ToString("F2")</span>
+            </div>
+            <div class="payment-order-row payment-order-total">
+                <span>Amount paid</span>
+                <span>$@Model.FinalTotal.ToString("F2")</span>
+            </div>
+        </div>
+    </div>
+
+    <p class="payment-note">
+        Class project: no real payment was made, and no full card number, CVV, or expiration details were saved.
+    </p>
+
+    <a class="payment-back" asp-controller="Home" asp-action="Index">Buy More Tickets</a>
+</section>

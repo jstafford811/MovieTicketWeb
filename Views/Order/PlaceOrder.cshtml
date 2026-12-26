@@ -1,0 +1,142 @@
+@model PaymentViewModel
+@{
+    ViewData["Title"] = "Payment";
+    // The controller has already rebuilt and validated the order lines.
+    // Views display the controller-prepared order; they no longer call BuildOrders themselves.
+    List<TicketOrder> orders = Model.Orders;
+    var receipt = Methods.Checkout(orders);
+}
+
+<section class="payment-page">
+    <h1 class="payment-title">Payment</h1>
+    <p class="payment-description">Enter your details to pay for your tickets.</p>
+
+    <div class="payment-layout">
+
+        @* novalidate: the browser does not check the boxes; every error comes from the server *@
+        <form class="payment-card" asp-controller="Order" asp-action="PlaceOrder" method="post" novalidate>
+            @Html.AntiForgeryToken()
+
+            @* Errors with the key "" (Rule 1) show here *@
+            <div class="payment-summary-errors" asp-validation-summary="ModelOnly"></div>
+
+            @* The order travels to Door 2 in hidden fields *@
+            @foreach (TicketOrder order in orders)
+            {
+                <input type="hidden" name="movieId" value="@order.Movie.MovieId" />
+                <input type="hidden" name="format" value="@order.Option.Format" />
+                <input type="hidden" name="quantity" value="@order.Quantity" />
+                @* Hidden input carries the TimeSlotId through the form, while the page displays order.Showtime. *@
+                <input type="hidden" name="timeSlotId" value="@order.TimeSlotId" />
+            }
+
+            <h2 class="payment-section-title">Your details</h2>
+
+            <div class="payment-field">
+                <label asp-for="FullName"></label>
+                <input asp-for="FullName" />
+                <span asp-validation-for="FullName"></span>
+            </div>
+
+            <div class="payment-field">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" placeholder="wildcat@ksu.edu" />
+                <span asp-validation-for="Email"></span>
+            </div>
+
+            <h2 class="payment-section-title">Card details</h2>
+
+            <div class="payment-field">
+                <label asp-for="CardNumber"></label>
+                <input asp-for="CardNumber" placeholder="16 digits, no spaces" inputmode="numeric" />
+                <span asp-validation-for="CardNumber"></span>
+            </div>
+
+            <div class="payment-row">
+                <div class="payment-field">
+                    <label asp-for="ExpMonth"></label>
+                    <select asp-for="ExpMonth">
+                        <option value="0">MM</option>
+                        @for (int m = 1; m <= 12; m++)
+                        {
+                            <option value="@m">@m.ToString("00")</option>
+                        }
+                    </select>
+                    <span asp-validation-for="ExpMonth"></span>
+                </div>
+
+                <div class="payment-field">
+                    <label asp-for="ExpYear"></label>
+                    <select asp-for="ExpYear">
+                        <option value="0">YYYY</option>
+                        @for (int y = 2026; y <= 2035; y++)
+                        {
+                            <option value="@y">@y</option>
+                        }
+                    </select>
+                    <span asp-validation-for="ExpYear"></span>
+                </div>
+
+                <div class="payment-field">
+                    <label asp-for="Cvv"></label>
+                    <input asp-for="Cvv" placeholder="3 digits" inputmode="numeric" />
+                    <span asp-validation-for="Cvv"></span>
+                </div>
+            </div>
+
+            <div class="payment-field">
+                <label asp-for="ZipCode"></label>
+                <input asp-for="ZipCode" placeholder="5 digits" inputmode="numeric" />
+                <span asp-validation-for="ZipCode"></span>
+            </div>
+
+            <button type="submit" class="payment-pay">Pay $@receipt.FinalTotal.ToString("F2")</button>
+        </form>
+
+        @* Order summary: outside the form, built from orders and receipt *@
+        <aside class="payment-order">
+            <h2 class="payment-section-title">Order summary</h2>
+
+            @if (orders.Count == 0)
+            {
+                <p class="payment-empty">Your order has no tickets.</p>
+            }
+            else
+            {
+                foreach (TicketOrder order in orders)
+                {
+                    <div class="payment-order-row">
+                        <div>
+                            <div class="payment-order-movie">@order.Movie.Title</div>
+                            <div class="payment-order-detail">@order.Showtime · @order.Option.Format x @order.Quantity</div>
+                        </div>
+                        <span>$@order.Subtotal.ToString("F2")</span>
+                    </div>
+                }
+            }
+
+            <div class="payment-order-row">
+                <span>Total tickets</span>
+                <span>@receipt.TotalTickets</span>
+            </div>
+            <div class="payment-order-row">
+                <span>Subtotal</span>
+                <span>$@receipt.Subtotal.ToString("F2")</span>
+            </div>
+            <div class="payment-order-row">
+                <span>Service fee (5%)</span>
+                <span>$@receipt.ServiceFee.ToString("F2")</span>
+            </div>
+            <div class="payment-order-row">
+                <span>Kansas tax (6.5%)</span>
+                <span>$@receipt.KansasTax.ToString("F2")</span>
+            </div>
+            <div class="payment-order-row payment-order-total">
+                <span>Final total</span>
+                <span>$@receipt.FinalTotal.ToString("F2")</span>
+            </div>
+        </aside>
+    </div>
+
+    <a class="payment-back" asp-controller="Home" asp-action="Index">Back to Movies</a>
+</section>

@@ -1,0 +1,37 @@
+@model LoginViewModel
+
+@{
+ ViewData["Title"] = "Log in";
+}
+<section class="account-page">
+ <h1 class="account-title">Log in</h1>
+
+ <p class="account-description">Welcome back to AMC Theaters.</p>
+ <form class="account-card" asp-controller="Account" asp-action="Login"
+ asp-route-returnUrl="@ViewData["ReturnUrl"]" method="post" novalidate>
+@*asp-route-returnurl take the user to the page where they log in *@
+@*novalidate browser won't validate the data; set the data to the controller*@
+
+
+ @Html.AntiForgeryToken()
+ <div asp-validation-summary="ModelOnly" class="account-alert"></div>
+@*asp-validation: shows the server errors*@
+
+ <div class="account-field">
+ <label asp-for="Email"></label>
+ <input asp-for="Email" autocomplete="username" />
+@*autocomplete saving the coockies/values -- username password*@
+
+ <span asp-validation-for="Email" class="account-error"></span>
+ </div>
+
+ <div class="account-field">
+ <label asp-for="Password"></label>
+ <input asp-for="Password" autocomplete="current-password" />
+ <span asp-validation-for="Password" class="account-error"></span>
+ </div>
+ 
+ <button type="submit" class="account-button">Log in</button>
+ <p class="account-switch">New here? <a asp-action="SignUp">Sign up</a></p>
+ </form>
+</section>

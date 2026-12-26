@@ -1,0 +1,59 @@
+@model List<OrderDb>
+
+@{
+    ViewData["Title"] = "Order Database";
+}
+
+<section class="db-page">
+    <h1 class="db-title">Order Database</h1>
+    <p class="db-description">
+        @Model.Count orders in the table <code>OrderDbs</code> (file MovieTicket.db).
+    </p>
+
+    @if (Model.Count == 0)
+    {
+        <article class="db-card">
+            <p class="db-note">No orders have been paid yet.</p>
+        </article>
+    }
+
+    @* One card per row of the OrderDbs table *@
+    @foreach (OrderDb order in Model)
+    {
+        <article class="db-card">
+            <div class="db-card-header">
+                <div>
+                    <h2 class="db-movie-title">Order #@order.OrderId <span class="db-genre">@order.TotalTickets tickets</span></h2>
+                    <p class="db-meta">@order.OrderDate.ToString("MMM d, yyyy h:mm tt") · @order.FullName · @order.Email · card ending in @order.CardLastFour</p>
+                </div>
+                <div class="db-order-total">
+                    <span>$@order.FinalTotal.ToString("F2")</span>
+                    <a class="db-button" asp-controller="Order" asp-action="PaymentConfirmation" asp-route-id="@order.OrderId">Open receipt</a>
+                </div>
+            </div>
+
+            <table class="db-table">
+                <tr>
+                    <th>Movie</th>
+                    <th>Showtime</th>
+                    <th>Format</th>
+                    <th>Unit price</th>
+                    <th>Tickets</th>
+                    <th>Subtotal</th>
+                </tr>
+                @* One row per ticket line of this order (table OrderDbItems) *@
+                @foreach (OrderDbItem item in order.Items)
+                {
+                    <tr>
+                        <td>@item.MovieTitle</td>
+                        <td>@item.Showtime</td>
+                        <td>@item.Format</td>
+                        <td>$@item.UnitPrice.ToString("F2")</td>
+                        <td>@item.Quantity</td>
+                        <td>$@item.Subtotal.ToString("F2")</td>
+                    </tr>
+                }
+            </table>
+        </article>
+    }
+</section>

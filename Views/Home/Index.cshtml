@@ -1,0 +1,84 @@
+@model List<Movie>
+@{
+    ViewData["Title"] = "Movies";
+}
+
+<div class="banner-wrap">
+    <img class="banner" src="~/images/banner.jpg" alt="Pirate ship sailing through storm clouds" />
+    <h1 class="page-title">Movies</h1>
+</div>
+
+<form asp-controller="Order" asp-action="ReviewOrder" method="post">
+<div class="movie-grid">
+    @foreach (Movie movie in Model)
+    {
+        <div class="movie-card">
+            <input type="hidden" name="movieId" value="@movie.MovieId" />
+            <img class="poster" src="~/images/@(movie.MovieId).jpg" alt="@movie.Title poster" />
+
+            <div class="movie-info">
+                <h2 class="movie-title">@movie.Title</h2>
+                <p class="movie-genre">@movie.Genre</p>
+
+                <table class="price-table">
+                    <tr>
+                        <th>Format</th>
+                        <th>Price per ticket</th>
+                    </tr>
+                    @foreach (MovieOption option in movie.Options)
+                    {
+                        <tr>
+                            <td>@option.Format</td>
+                            <td>$@option.Price.ToString("F2")</td>
+                        </tr>
+                    }
+                </table>
+
+                <div class="choices">
+                    <label class="choice choice-wide">
+                        Showtime today
+
+                        @if (movie.TimeSlots.Count == 0)
+                        {
+                            @* Hidden input keeps the four lists the same length when there is no showtime *@
+                            <input type="hidden" name="timeSlotId" value="0" />
+                            <span class="showtime-none">No showtimes today</span>
+                        }
+                        else
+                        {
+                            <select name="timeSlotId">
+                                @foreach (MovieDbTimeSlot slot in movie.TimeSlots)
+                                {
+                                    <option value="@slot.TimeSlotId">
+                                        @slot.StartTime.ToString("h:mm tt")
+                                    </option>
+                                }
+                            </select>
+                        }
+                    </label>
+                    <label class="choice">
+                        Format
+                        <select name="format">
+                            @foreach (MovieOption option in movie.Options)
+                            {
+                                <option value="@option.Format">@option.Format</option>
+                            }
+                        </select>
+                    </label>
+                    <label class="choice">
+                        Tickets
+                        <select name="quantity">
+                            @for (int i = 0; i <= 10; i++)
+                            {
+                                <option value="@i">@i</option>
+                            }
+                        </select>
+                    </label>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<button type="submit" class="order-button">Place Order</button>
+</form>

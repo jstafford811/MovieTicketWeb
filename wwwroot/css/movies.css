@@ -1,0 +1,248 @@
+/* =========================================================
+   CSS for HW3
+   Do not rename the classes: your HTML must use the same names.
+   ========================================================= */
+
+/* ---------- Banner at the top of the Movies page, with the title on it ---------- */
+.banner-wrap {
+  position: relative;                  /* the title is placed inside this box */
+  max-width: 1000px;
+  margin: 1rem auto 1.75rem;           /* auto left/right = centered */
+  border-radius: 12px;
+  overflow: hidden;                    /* keep the image inside the corners */
+  box-shadow: 0 6px 20px rgba(81, 40, 136, 0.18);
+}
+
+/* dark purple shade on the left so the white title is easy to read */
+.banner-wrap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(30, 12, 56, 0.7) 0%, rgba(30, 12, 56, 0.3) 40%, rgba(30, 12, 56, 0) 65%);
+}
+
+.banner {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2576 / 725;            /* the image's own shape */
+  object-fit: cover;                   /* crop, never stretch */
+  background: hsl(266, 20%, 92%);      /* shows while the image loads */
+}
+
+/* the "Movies" title sits on the left of the banner */
+.banner-wrap .page-title {
+  position: absolute;
+  left: 2.25rem;
+  bottom: 1.75rem;
+  z-index: 1;                          /* above the dark shade */
+  margin: 0;
+  border-bottom-color: white;
+  color: white;
+  font-size: 3.25rem;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+}
+
+/* ---------- Step D2: page title "Movies" ---------- */
+.page-title {
+  max-width: 1000px;
+  margin: 1rem auto 1.75rem;          /* auto left/right = centered */
+  padding-bottom: 0.5rem;
+  border-bottom: 4px solid #512888;   /* K-State purple line */
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #512888;
+}
+
+/* ---------- Step D3: the grid (3 columns) and the movie cards ---------- */
+.movie-grid {
+  max-width: 1000px;
+  margin: 0 auto 2rem;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.75rem;
+}
+
+.movie-card {
+  display: flex;
+  flex-direction: column;              /* poster on top, info below */
+  background: white;
+  border: 1px solid hsl(266, 20%, 88%);
+  border-radius: 12px;
+  overflow: hidden;                    /* keep the poster inside the corners */
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.movie-card:hover {
+  transform: translateY(-4px);         /* lift the card a little */
+  box-shadow: 0 10px 22px rgba(81, 40, 136, 0.18);
+}
+
+/* ---------- Step D4: the poster ---------- */
+.poster {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;                   /* crop, never stretch */
+  background: hsl(266, 20%, 92%);      /* shows while the image loads */
+}
+
+/* ---------- Step D5: info box, movie title, and genre ---------- */
+.movie-info {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;                        /* fill the rest of the card */
+  padding: 1rem 1.1rem 1.2rem;
+}
+
+.movie-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: hsl(266, 30%, 18%);
+}
+
+/* genre: a small purple pill */
+.movie-genre {
+  align-self: flex-start;              /* only as wide as the text */
+  margin: 0.45rem 0 0.9rem;
+  padding: 0.15rem 0.65rem;
+  border-radius: 999px;
+  background: hsl(266, 45%, 94%);
+  color: #512888;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* ---------- Step D6: the price table ---------- */
+.price-table {
+  width: 100%;
+  margin-bottom: 1rem;
+  border-collapse: collapse;           /* single lines between rows */
+  font-size: 0.92rem;
+}
+
+.price-table th {
+  padding: 0.3rem 0;
+  border-bottom: 2px solid hsl(266, 20%, 88%);
+  color: hsl(266, 10%, 45%);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.price-table td {
+  padding: 0.38rem 0;
+  border-bottom: 1px solid hsl(266, 20%, 93%);
+}
+
+/* the price column: right-aligned, bold purple */
+.price-table th:last-child,
+.price-table td:last-child {
+  text-align: right;
+}
+
+.price-table td:last-child {
+  color: #512888;
+  font-weight: 700;
+}
+
+/* ---------- Step D7: the two dropdowns ---------- */
+.choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+  margin-top: auto;                    /* push to the bottom of the card */
+}
+
+.choice {
+  display: flex;
+  flex-direction: column;              /* label text above the dropdown */
+  gap: 0.3rem;
+  margin: 0;
+  color: hsl(266, 10%, 45%);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.choice select {
+  padding: 0.45rem 0.6rem;
+  border: 1px solid hsl(266, 20%, 80%);
+  border-radius: 8px;
+  background: white;
+  color: hsl(266, 30%, 18%);
+  font-size: 0.95rem;
+  font-weight: 500;
+  letter-spacing: normal;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.choice select:focus {
+  border-color: #512888;
+  outline: 2px solid hsl(266, 45%, 80%);   /* visible focus ring */
+}
+
+/* ---------- Step D8: the Place Order button and smaller screens ---------- */
+.order-button {
+  display: block;
+  min-width: 260px;
+  margin: 0 auto 3rem;                 /* auto left/right = centered */
+  padding: 0.8rem 2.5rem;
+  border: none;
+  border-radius: 10px;
+  background: #512888;                 /* K-State purple */
+  color: white;
+  font-size: 1.1rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(81, 40, 136, 0.25);
+}
+
+.order-button:hover {
+  background: hsl(266, 55%, 28%);      /* a little darker */
+}
+
+@media (max-width: 900px) {
+  .movie-grid {
+    grid-template-columns: repeat(2, 1fr);   /* 2 columns on a tablet */
+  }
+}
+
+@media (max-width: 560px) {
+  .movie-grid {
+    grid-template-columns: 1fr;              /* 1 column on a phone */
+  }
+
+  .banner {
+    aspect-ratio: 2 / 1;                     /* taller on a phone */
+    object-position: 68% center;             /* keep the ship in view */
+  }
+
+  .banner-wrap .page-title {
+    left: 1.1rem;
+    bottom: 1rem;
+    font-size: 2.2rem;
+  }
+}
+
+/* ---------- Week 12a Step 6c: showtime ---------- */
+/* Showtime spans both columns of the card choices grid. */
+.choice-wide {
+  grid-column: 1 / -1;
+}
+
+.showtime-none {
+  padding: 0.45rem 0;
+  color: hsl(266, 10%, 55%);
+  font-size: 0.9rem;
+  font-style: italic;
+  letter-spacing: normal;
+  text-transform: none;
+}

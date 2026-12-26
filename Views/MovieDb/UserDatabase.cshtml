@@ -1,0 +1,47 @@
+@using System.Security.Claims
+@model List<UserDb>
+@{
+    ViewData["Title"] = "User Database";
+    string? currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+}
+<section class="db-page">
+    <h1 class="db-title">User Database</h1>
+    @if (TempData["RoleMessage"] is string message)
+    {
+        <p role="status">@message</p>
+    }
+    <div class="table-responsive">
+        <table class="db-table">
+            <thead>
+                <tr><th>Name</th><th>Email</th><th>Signup date (UTC)</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+                @foreach (UserDb user in Model)
+                {
+                    <tr>
+                        <td>@user.FirstName @user.LastName</td>
+                        <td>@user.Email</td>
+                        <td>@user.SignUpDate.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            @if (currentUserId == user.UserId.ToString())
+                            {
+                                <span>@user.Role (your account)</span>
+                            }
+                            else
+                            {
+                                <form asp-action="ChangeRole" method="post">
+                                    <input type="hidden" name="userId" value="@user.UserId" />
+                                    <select name="role" aria-label="Role for @user.Email">
+                                        <option value="Customer" selected="@(user.Role == "Customer")">Customer</option>
+                                        <option value="Admin" selected="@(user.Role == "Admin")">Admin</option>
+                                    </select>
+                                    <button type="submit">Save</button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

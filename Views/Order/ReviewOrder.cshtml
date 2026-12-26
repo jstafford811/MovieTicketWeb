@@ -1,0 +1,88 @@
+@model List<TicketOrder>
+@{
+    ViewData["Title"] = "Review Orders";
+    var receipt = Methods.Checkout(Model);
+}
+<section class="review-page">
+<h1 class= "review-title">Review Your Order</h1>
+<p class="review-description">Check your order before checkout.</p>
+@if (Model.Count == 0)
+    {
+        <div class="review-empty">You have not selected any movies.</div>
+    }
+    else
+    {
+    <div class="review-card">
+    <div class="review-table-wrap">
+        <table class="review-table">
+            <thead><tr>
+                <th>Movie</th>
+                <th>Showtime</th>
+                <th>Format</th>
+                <th>Unit Price</th>
+                <th>Tickets</th>
+                <th>Seat available</th>
+                <th>Subtotal</th>
+            </tr>
+            </thead>
+            <tbody>
+                @foreach (TicketOrder order in Model)
+                {
+                <tr>
+                    <td class="review-movie">@order.Movie.Title</td>
+                    <td>@order.Showtime</td>
+                    <td><span class="review-format">@order.Option.Format</span></td>
+                    <td>$@order.Option.Price.ToString("F2")</td>
+                    <td>@order.Quantity</td>
+                    <td>@Methods.CalculateAvailableSeats(order.Option, order.Quantity)</td>
+                    <td class="review-price">$@order.Subtotal.ToString("F2")</td>
+                </tr>
+                }
+            </tbody>
+        </table>
+        <div class="review-summary">
+            <div class = "review-summary-row">
+                <span>Total tickets:</span>
+                <b><span>@receipt.TotalTickets</span></b>
+            </div>
+            <div class = "review-summary-row">
+                <span>Subtotal:</span>
+                <span>$@receipt.Subtotal.ToString("F2")</span>
+            </div>
+            <div class = "review-summary-row">
+                <span>Service Fee (5%)</span>
+                <span>$@receipt.ServiceFee.ToString("F2")</span>
+            </div>
+            <div class = "review-summary-row">
+                <span>Tax (Kansas) (6.5%):</span>
+                <span>$@receipt.KansasTax.ToString("F2")</span>
+            </div>
+            <div class = "review-summary-row">
+                <span>Final total:</span>
+                <span>$@receipt.FinalTotal.ToString("F2")</span>
+            </div>
+        </div>
+    </div>
+</div>
+}
+ <!--move the section outside the buttons-->
+<div class="review-actions">
+    <a class="review-back" asp-controller="Home" asp-action="Index">Back to Movies</a>
+
+    @if (Model.Count > 0)
+    {
+        <!-- GET form: the order travels to Door 1 of PlaceOrder in the URL -->
+        <form class="review-pay-form" asp-controller="Order" asp-action="PlaceOrder" method="get">
+            @foreach (TicketOrder order in Model)
+            {
+                <input type="hidden" name="movieId" value="@order.Movie.MovieId" />
+                <input type="hidden" name="format" value="@order.Option.Format" />
+                <input type="hidden" name="quantity" value="@order.Quantity" />
+                @* Hidden input carries the TimeSlotId through the form, while the page displays order.Showtime. *@
+                <input type="hidden" name="timeSlotId" value="@order.TimeSlotId" />
+            }
+            <button type="submit" class="review-continue">Continue to Payment</button>
+        </form>
+    }
+</div>
+</section>

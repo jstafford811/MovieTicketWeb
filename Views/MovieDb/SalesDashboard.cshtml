@@ -1,0 +1,122 @@
+@using System.Globalization
+@model SalesDashboardViewModel
+
+@{
+    ViewData["Title"] = "Sales Dashboard";
+
+    // Bar widths are a percent of the largest value in each breakdown (guard against dividing by 0).
+    double maxMovie = Model.ByMovie.Count == 0 ? 1 : Model.ByMovie.Max(line => line.Revenue);
+    int maxFormat = Model.ByFormat.Count == 0 ? 1 : Model.ByFormat.Max(line => line.Tickets);
+    if (maxMovie <= 0) { maxMovie = 1; }
+    if (maxFormat <= 0) { maxFormat = 1; }
+
+    SalesLine? topMovie = Model.ByMovie.FirstOrDefault();
+    SalesLine? topFormat = Model.ByFormat.FirstOrDefault();
+}
+
+<section class="db-page">
+    <h1 class="db-title">Sales Dashboard</h1>
+    <p class="db-description">
+        Built from the saved receipts in <code>OrderDbs</code> and <code>OrderDbItems</code>.
+        Every paid order shows here the next time the page loads.
+    </p>
+
+    @if (Model.TotalOrders == 0)
+    {
+        <article class="db-card">
+            <p class="db-note">No orders have been paid yet. Buy a ticket on the Movies page, then come back.</p>
+        </article>
+    }
+    else
+    {
+        @* Header numbers *@
+        <div class="dash-kpis">
+            <div class="dash-kpi">
+                <span class="dash-kpi-label">Orders</span>
+                <span class="dash-kpi-value">@Model.TotalOrders</span>
+            </div>
+            <div class="dash-kpi">
+                <span class="dash-kpi-label">Tickets sold</span>
+                <span class="dash-kpi-value">@Model.TotalTickets</span>
+            </div>
+            <div class="dash-kpi">
+                <span class="dash-kpi-label">Ticket sales</span>
+                <span class="dash-kpi-value">$@Model.TicketSales.ToString("N2")</span>
+                <span class="dash-kpi-note">before fee and tax</span>
+            </div>
+            <div class="dash-kpi">
+                <span class="dash-kpi-label">Total collected</span>
+                <span class="dash-kpi-value">$@Model.TotalCollected.ToString("N2")</span>
+                <span class="dash-kpi-note">fee and Kansas tax included</span>
+            </div>
+            <div class="dash-kpi">
+                <span class="dash-kpi-label">Average order</span>
+                <span class="dash-kpi-value">$@Model.AverageOrder.ToString("N2")</span>
+            </div>
+        </div>
+
+        <p class="dash-highlight">
+            Top movie: <strong>@(topMovie?.Label ?? "none")</strong>
+            · Most popular format: <strong>@(topFormat?.Label ?? "none")</strong>
+            (@(topFormat?.Tickets ?? 0) tickets)
+        </p>
+
+        <div class="db-columns">
+            @* Ticket sales by movie *@
+            <article class="db-card">
+                <h2 class="db-subtitle">Ticket sales by movie</h2>
+                @foreach (SalesLine line in Model.ByMovie)
+                {
+                    string width = (line.Revenue / maxMovie * 100).ToString("F0", CultureInfo.InvariantCulture);
+                    <div class="dash-bar-row">
+                        <div class="dash-bar-label">
+                            <span>@line.Label</span>
+                            <span>$@line.Revenue.ToString("N2") · @line.Tickets tickets</span>
+                        </div>
+                        <div class="dash-bar-track"><div class="dash-bar" style="width:@(width)%"></div></div>
+                    </div>
+                }
+            </article>
+
+            @* Tickets by format *@
+            <article class="db-card">
+                <h2 class="db-subtitle">Tickets by format</h2>
+                @foreach (SalesLine line in Model.ByFormat)
+                {
+                    string width = ((double)line.Tickets / maxFormat * 100).ToString("F0", CultureInfo.InvariantCulture);
+                    <div class="dash-bar-row">
+                        <div class="dash-bar-label">
+                            <span>@line.Label</span>
+                            <span>@line.Tickets tickets · $@line.Revenue.ToString("N2")</span>
+                        </div>
+                        <div class="dash-bar-track"><div class="dash-bar dash-bar-alt" style="width:@(width)%"></div></div>
+                    </div>
+                }
+            </article>
+        </div>
+
+        @* Five newest orders, each linked to its saved receipt *@
+        <article class="db-card">
+            <h2 class="db-subtitle">Recent orders</h2>
+            <table class="db-table">
+                <tr>
+                    <th>Receipt</th>
+                    <th>Date</th>
+                    <th>Customer</th>
+                    <th>Tickets</th>
+                    <th>Total</th>
+                </tr>
+                @foreach (OrderDb order in Model.RecentOrders)
+                {
+                    <tr>
+                        <td><a asp-controller="Order" asp-action="PaymentConfirmation" asp-route-id="@order.OrderId">#@order.OrderId</a></td>
+                        <td>@order.OrderDate.ToString("MMM d, yyyy h:mm tt")</td>
+                        <td>@order.FullName</td>
+                        <td>@order.TotalTickets</td>
+                        <td>$@order.FinalTotal.ToString("N2")</td>
+                    </tr>
+                }
+            </table>
+        </article>
+    }
+</section>

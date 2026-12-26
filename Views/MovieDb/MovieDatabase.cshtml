@@ -1,0 +1,107 @@
+@model List<MovieDb>
+
+@{
+    ViewData["Title"] = "Movie Database";
+    DateOnly today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<section class="db-page">
+    <h1 class="db-title">Movie Database</h1>
+    <p class="db-description">
+        @Model.Count movies in the table <code>MovieDbs</code> (file MovieTicket.db).
+        Every change here shows on the Movies page the next time it loads.
+    </p>
+
+    @* One card per row of the MovieDbs table *@
+    @foreach (MovieDb movie in Model)
+    {
+        <article class="db-card">
+            <div class="db-card-header">
+                <div>
+                    <h2 class="db-movie-title">@movie.Title <span class="db-genre">@movie.Genre</span></h2>
+                    <p class="db-meta">MovieId @movie.MovieId · poster file @(movie.MovieId).jpg</p>
+                </div>
+
+                @* Door 2: remove this movie (and, by cascade, its formats and showtimes) *@
+                <form asp-controller="MovieDb" asp-action="RemoveMovie" method="post" class="db-inline-form">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="movieId" value="@movie.MovieId" />
+                    <button type="submit" class="db-button db-button-danger">Remove movie</button>
+                </form>
+            </div>
+
+            <div class="db-columns">
+                <div>
+                    <h3 class="db-subtitle">Formats <small>(table MovieDbOptions)</small></h3>
+                    <table class="db-table">
+                        <tr>
+                            <th>Format</th>
+                            <th>Price</th>
+                            <th>Seats</th>
+                        </tr>
+                        @foreach (MovieDbOption option in movie.Options)
+                        {
+                            <tr>
+                                <td>@option.Format</td>
+                                <td>$@option.Price.ToString("F2")</td>
+                                <td>@option.AvailableSeats</td>
+                            </tr>
+                        }
+                    </table>
+                </div>
+
+                <div>
+                    <h3 class="db-subtitle">Showtimes, next 7 days <small>(table MovieDbTimeSlots)</small></h3>
+
+                    @* Group this week's showtimes by date; today is highlighted. Click a time to remove it. *@
+                    @foreach (var day in movie.TimeSlots
+                        .Where(s => s.ShowDate >= today && s.ShowDate < today.AddDays(7))
+                        .GroupBy(s => s.ShowDate)
+                        .OrderBy(g => g.Key))
+                    {
+                        <div class="db-day @(day.Key == today ? "db-day-today" : "")">
+                            <span class="db-date">@day.Key.ToString("ddd MMM d")</span>
+                            @foreach (MovieDbTimeSlot slot in day.OrderBy(s => s.StartTime))
+                            {
+                                @* Door 2: each time is its own tiny form; the button removes that showtime *@
+                                <form asp-controller="MovieDb" asp-action="RemoveTimeSlot" method="post" class="db-inline-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="timeSlotId" value="@slot.TimeSlotId" />
+                                    <button type="submit" class="db-slot" title="Remove this showtime">@slot.StartTime.ToString("h:mm tt") <span>&times;</span></button>
+                                </form>
+                            }
+                        </div>
+                    }
+
+                    @* Door 2: add one showtime to this movie *@
+                    <form asp-controller="MovieDb" asp-action="AddTimeSlot" method="post" class="db-add-slot">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="movieId" value="@movie.MovieId" />
+                        <input type="date" name="showDate" value="@today.ToString("yyyy-MM-dd")" required />
+                        <input type="time" name="startTime" required />
+                        <button type="submit" class="db-button">Add showtime</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+    }
+
+    @* Door 2: add a new movie (a new row in MovieDbs plus one row in MovieDbOptions per price) *@
+    <article class="db-card db-new">
+        <h2 class="db-subtitle">Add a movie</h2>
+        <form asp-controller="MovieDb" asp-action="AddMovie" method="post" class="db-new-form">
+            @Html.AntiForgeryToken()
+            <label>Title <input type="text" name="title" required maxlength="100" /></label>
+            <label>Genre <input type="text" name="genre" required maxlength="50" /></label>
+            <label>2D price <input type="number" name="price2D" min="0" step="0.01" value="0" /></label>
+            <label>3D price <input type="number" name="price3D" min="0" step="0.01" value="0" /></label>
+            <label>IMAX price <input type="number" name="priceImax" min="0" step="0.01" value="0" /></label>
+            <label>Seats per format <input type="number" name="seats" min="1" max="500" value="40" /></label>
+            <button type="submit" class="db-button">Add movie</button>
+        </form>
+        <p class="db-note">
+            A price of 0 means the theater does not offer that format. After you add the movie, give it a poster:
+            save a JPEG in wwwroot/images named after its MovieId (for example 7.jpg), then add its showtimes above.
+        </p>
+    </article>
+</section>
