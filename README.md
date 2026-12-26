@@ -1,7 +1,5 @@
 # Movie Ticketing Systetm
 
-# MovieTicketWeb
-
 MovieTicketWeb is a full-stack movie ticket booking application for a theater specializing in anime films. Customers can browse the current lineup, choose a format and showtime, and complete an order from their browser. Theater staff manage movies, orders and user accounts through a separate set of protected admin pages.
 
 The application follows the Software as a Service (SaaS) model: it is hosted in the cloud and used entirely through the browser, with nothing for customers to install or maintain. I built it with ASP.NET Core MVC, Entity Framework Core and Azure as the semester project for MIS 555 at Kansas State University.
